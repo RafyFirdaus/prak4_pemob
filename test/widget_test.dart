@@ -26,7 +26,60 @@ void main() {
     expect(find.text('Keranjang kosong'), findsOneWidget);
   });
 
-  // TODO(Opsional): setelah Tugas 1 selesai, tambahkan test untuk removeItem.
-  // Contoh: tambah 1 barang, buka keranjang, tap Icons.delete,
-  // lalu pastikan teks 'Keranjang kosong' muncul.
+  testWidgets('Format Rupiah, badge jumlah barang, dan hapus per item',
+      (tester) async {
+    await tester.pumpWidget(ChangeNotifierProvider(
+      create: (_) => CartProvider(),
+      child: const MyApp(),
+    ));
+
+    // Tugas 3: Format Rupiah di katalog
+    expect(find.text('Rp 10.000.000'), findsOneWidget);
+    expect(find.text('Rp 200.000'), findsOneWidget);
+    expect(find.text('Rp 500.000'), findsOneWidget);
+
+    // Tugas 2: Badge tidak terlihat saat keranjang kosong
+    Badge badge = tester.widget<Badge>(find.byType(Badge));
+    expect(badge.isLabelVisible, isFalse);
+
+    // Tambah 2 barang (Laptop & Mouse)
+    await tester.tap(find.byIcon(Icons.add).at(0));
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.add).at(1));
+    await tester.pump();
+
+    badge = tester.widget<Badge>(find.byType(Badge));
+    expect(badge.isLabelVisible, isTrue);
+    expect(find.text('2'), findsOneWidget);
+
+    // Buka halaman Keranjang
+    await tester.tap(find.byIcon(Icons.shopping_cart));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rp 10.000.000'), findsOneWidget);
+    expect(find.text('Rp 200.000'), findsOneWidget);
+    expect(find.text('Total: Rp 10.200.000'), findsOneWidget);
+
+    // Tugas 1: Hapus item pertama (Laptop)
+    await tester.tap(find.byIcon(Icons.delete).first);
+    await tester.pump();
+
+    expect(find.text('Laptop'), findsNothing);
+    expect(find.text('Mouse'), findsOneWidget);
+    expect(find.text('Total: Rp 200.000'), findsOneWidget);
+
+    // Hapus item terakhir (Mouse)
+    await tester.tap(find.byIcon(Icons.delete).first);
+    await tester.pump();
+
+    expect(find.text('Keranjang kosong'), findsOneWidget);
+    expect(find.text('Total: Rp 0'), findsOneWidget);
+
+    // Kembali ke katalog dan pastikan badge tersembunyi lagi
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    badge = tester.widget<Badge>(find.byType(Badge));
+    expect(badge.isLabelVisible, isFalse);
+  });
 }
