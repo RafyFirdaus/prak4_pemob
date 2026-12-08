@@ -1,16 +1,14 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'package:state_management_demo/main.dart';
-import 'package:state_management_demo/providers/cart_provider.dart';
 
 void main() {
   testWidgets('Tambah barang lalu checkout mengosongkan keranjang',
       (tester) async {
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => CartProvider(),
-      child: const MyApp(),
+    await tester.pumpWidget(const ProviderScope(
+      child: MyApp(),
     ));
 
     await tester.tap(find.byIcon(Icons.add).first); // tambah Laptop
@@ -28,9 +26,8 @@ void main() {
 
   testWidgets('Format Rupiah, badge jumlah barang, dan hapus per item',
       (tester) async {
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => CartProvider(),
-      child: const MyApp(),
+    await tester.pumpWidget(const ProviderScope(
+      child: MyApp(),
     ));
 
     // Tugas 3: Format Rupiah di katalog
